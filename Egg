@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jajko Clicker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            margin: 0;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        #header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        #stats, #totals {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        #totals {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1, h2 {
+            margin: 0.5rem 0;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+        }
+        input {
+            padding: 1rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 300px;
+            margin: 1rem 0;
+            text-align: center;
+            background: rgba(255,255,255,0.9);
+        }
+        button {
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 0.5rem;
+            min-height: 50px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            width: 90%;
+            max-width: 350px;
+        }
+        button:hover {
+            background: linear-gradient(145deg, #45a049, #3d8b40);
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: scale(0.98) translateY(0);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .nav {
+            display: flex;
+            flex-direction: column;
+            width: 90%;
+            gap: 0.5rem;
+        }
+        .nav button {
+            width: 100%;
+            flex: none;
+        }
+        @media (min-width: 600px) {
+            .nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .nav button {
+                width: auto;
+                flex: 1 1 140px;
+                max-width: 180px;
+            }
+        }
+        #egg {
+            width: clamp(150px, 50vw, 350px);
+            height: auto;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+            margin: 1rem 0;
+        }
+        #egg:active {
+            transform: scale(1.15) rotate(3deg);
+        }
+        .info {
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .upgrade {
+            width: 90%;
+            max-width: 400px;
+            margin: 1rem 0;
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .upgrade h3 {
+            margin: 0 0 0.5rem;
+        }
+        .back {
+            margin-top: auto;
+            width: 100%;
+            padding-top: 2rem;
+        }
+        .back button {
+            width: 100%;
+            max-width: none;
+        }
+        #footer {
+            text-align: center;
+            margin-top: auto;
+            padding: 1.5rem 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <button id="soundBtn" onclick="toggleSound()">Wyłącz dźwięk</button>
+    </div>
+    <div id="stats">
+        Nick: <span id="nick">Gracz</span> | LVL: <span id="lvl">1</span> | Kliknięcia: <span id="clicks">0</span> | Kasa: $<span id="money">0</span>
+    </div>
+    <div id="totals">
+        Ogólne kliknięcia: <span id="totalClicks">0</span> | Ogólne wydane: $<span id="totalSpent">0</span>
+    </div>
+
+    <div id="lobby" class="section">
+        <h1>Jajko Clicker Lobby</h1>
+        <h2>Ustaw swój nick</h2>
+        <input id="nickInput" type="text" placeholder="Wpisz swój nick..." maxlength="20">
+        <button onclick="setNick()">Zapisz nick</button>
+        <div class="nav">
+            <button onclick="showSection('clicker')">Clicker</button>
+            <button onclick="showSection('shop')">Sklep</button>
+            <button onclick="showSection('indeks')">Indeks</button>
+            <button onclick="showSection('market')">Market</button>
+            <button onclick="showSection('wyzwania')">Wyzwania</button>
+        </div>
+        <button onclick="exitGame()" style="background: linear-gradient(145deg, #f44336, #d32f2f); margin-top: 2rem;">Wyjście</button>
+    </div>
+
+    <div id="clicker" class="section hidden">
+        <h2>Klikaj w jajko!</h2>
+        <svg id="egg" viewBox="0 0 120 160" onclick="clickEgg()">
+            <ellipse cx="60" cy="80" rx="48" ry="70" fill="#FFE4B5" stroke="#DAA520" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+            <ellipse cx="60" cy="30" rx="28" ry="12" fill="#FFF8DC" opacity="0.7"/>
+            <ellipse cx="75" cy="60" rx="8" ry="12" fill="#FFF" opacity="0.4"/>
+            <path d="M25 90 Q15 110 28 135 Q38 148 55 148 Q70 148 80 135 Q92 110 82 90" fill="none" stroke="#DAA520" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+        <div class="info">Wartość kliknięcia: <span id="clickPower">1</span></div>
+        <div class="info">DPS (auto): <span id="dps">0</span></div>
+        <div class="back">
+            <button onclick="showSection('lobby')">Powrót do Lobby</button>
+        </div>
+    </div>
+
+    <div id="shop" class="section hidden">
+        <h2>Sklep</h2>
+        <div class="upgrade">
+            <h3>Ulepsz kliknięcie (+1 do wartości)</h3>
+            <p id="powerDesc">Ilość: 0 | Cena następnego: $15</p>
+            <button id="buyPower" onclick="buy('power')">Kup</button>
+        </div>
+        <div class="upgrade">
+            <h3>Auto-kliker (+1 moneta/sek)</h3>
+            <p id="autoDesc">Ilość: 0 | Cena następnego: $100</p>
+            <button id="buyAuto" onclick="buy('auto')">Kup</button>
+        </div>
+        <div class="back">
+            <button onclick="showSection('lobby')">Powrót do Lobby</button>
+        </div>
+    </div>
+
+    <div id="indeks" class="section hidden">
+        <h2>Indeks (Osiągnięcia)</h2>
+        <ul>
+            <li>Pierwsze 10 kliknięć <span id="ach1">🔒</span></li>
+            <li>Pierwsze 100 kliknięć <span id="ach2">🔒</span></li>
+            <li>1000 kliknięć <span id="ach3">🔒</span></li>
+        </ul>
+        <div class="back">
+            <button onclick="showSection('lobby')">Powrót do Lobby</button>
+        </div>
+    </div>
+
+    <div id="market" class="section hidden">
+        <h2>Market</h2>
+        <p>Wkrótce dostępne wymiany i handel!</p>
+        <div class="back">
+            <button onclick="showSection('lobby')">Powrót do Lobby</button>
+        </div>
+    </div>
+
+    <div id="wyzwania" class="section hidden">
+        <h2>Wyzwania</h2>
+        <p>Wkrótce specjalne wyzwania i cele!</p>
+        <div class="back">
+            <button onclick="showSection('lobby')">Powrót do Lobby</button>
+        </div>
+    </div>
+
+    <div id="footer">
+        Pomysłodawcy:<br>
+        IG: @calujeloczki @mlody_kasza<br>
+        TT: @fleetari
+    </div>
+
+    <script>
+        let gameData = {
+            nick: 'Gracz',
+            money: 0,
+            totalClicks: 0,
+            totalSpent: 0,
+            powerOwned: 0,
+            autoOwned: 0,
+            soundOn: true
+        };
+        let audioCtx = null;
+        let autoInterval = null;
+        let currentSection = 'lobby';
+
+        function init() {
+            loadData();
+            updateDisplay();
+            showSection('lobby');
+            autoInterval = setInterval(() => {
+                let dps = getDPS();
+                gameData.money += dps / 10;
+                updateDisplay();
+                saveData();
+            }, 100);
+        }
+
+        function getLevel() {
+            return 1 + Math.floor(gameData.totalClicks / 200);
+        }
+
+        function getClickValue() {
+            return getLevel() + gameData.powerOwned;
+        }
+
+        function getDPS() {
+            return gameData.autoOwned + Math.floor((getLevel() - 1) / 2);
+        }
+
+        function getPrice(type) {
+            const bases = { power: 15, auto: 100 };
+            const owned = gameData[type + 'Owned'];
+            return Math.ceil(bases[type] * Math.pow(1.15, owned));
+        }
+
+        function buy(type) {
+            const price = getPrice(type);
+            if (gameData.money >= price) {
+                gameData.money -= price;
+                gameData.totalSpent += price;
+                gameData[type + 'Owned']++;
+                updateDisplay();
+                saveData();
+            }
+        }
+
+        function clickEgg() {
+            if (!gameData.soundOn) return;
+            const val = getClickValue();
+            gameData.money += val;
+            gameData.totalClicks++;
+            playClickSound();
+            animateEgg();
+            updateDisplay();
+            saveData();
+        }
+
+        function animateEgg() {
+            const egg = document.getElementById('egg');
+            egg.style.filter = 'drop-shadow(0 12px 24px rgba(76,175,80,0.6)) brightness(1.2)';
+            setTimeout(() => {
+                egg.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.4)) brightness(1)';
+            }, 200);
+        }
+
+        function playClickSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                oscillator.type = 'sine';
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        function updateDisplay() {
+            document.getElementById('nick').textContent = gameData.nick;
+            document.getElementById('money').textContent = Math.floor(gameData.money);
+            document.getElementById('clicks').textContent = gameData.totalClicks;
+            document.getElementById('lvl').textContent = getLevel();
+            document.getElementById('totalClicks').textContent = gameData.totalClicks;
+            document.getElementById('totalSpent').textContent = Math.floor(gameData.totalSpent);
+
+            // Clicker info
+            if (document.getElementById('clickPower')) {
+                document.getElementById('clickPower').textContent = getClickValue();
+                document.getElementById('dps').textContent = getDPS().toFixed(1);
+            }
+
+            // Shop updates
+            const pricePower = getPrice('power');
+            document.getElementById('powerDesc').textContent = `Ilość: ${gameData.powerOwned} | Cena następnego: $${pricePower}`;
+            document.getElementById('buyPower').textContent = `Kup za $${pricePower}`;
+            document.getElementById('buyPower').disabled = gameData.money < pricePower;
+
+            const priceAuto = getPrice('auto');
+            document.getElementById('autoDesc').textContent = `Ilość: ${gameData.autoOwned} | Cena następnego: $${priceAuto}`;
+            document.getElementById('buyAuto').textContent = `Kup za $${priceAuto}`;
+            document.getElementById('buyAuto').disabled = gameData.money < priceAuto;
+
+            // Achievements
+            const thresholds = [10, 100, 1000];
+            thresholds.forEach((threshold, index) => {
+                const el = document.getElementById('ach' + (index + 1));
+                if (el && gameData.totalClicks >= threshold) {
+                    el.textContent = '✅';
+                }
+            });
+        }
+
+        function setNick() {
+            const input = document.getElementById('nickInput');
+            gameData.nick = input.value.trim() || 'Gracz';
+            input.value = '';
+            updateDisplay();
+            saveData();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+            currentSection = id;
+            updateDisplay();
+        }
+
+        function toggleSound() {
+            gameData.soundOn = !gameData.soundOn;
+            updateSoundBtn();
+            saveData();
+        }
+
+        function updateSoundBtn() {
+            const btn = document.getElementById('soundBtn');
+            btn.textContent = gameData.soundOn ? 'Wyłącz dźwięk' : 'Włącz dźwięk';
+            btn.style.background = gameData.soundOn ? 'linear-gradient(145deg, #4CAF50, #45a049)' : 'linear-gradient(145deg, #ff9800, #f57c00)';
+        }
+
+        function exitGame() {
+            if (confirm('Na pewno chcesz wyjść? Wszystkie dane gry zostaną usunięte!')) {
+                localStorage.removeItem('jajkoData');
+                location.reload();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('jajkoData', JSON.stringify(gameData));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('jajkoData');
+            if (saved) {
+                gameData = { ...gameData, ...JSON.parse(saved) };
+            }
+        }
+
+        // Start game
+        window.addEventListener('load', init);
+        updateSoundBtn(); // Initial
+    </script>
+</body>
+</html>
